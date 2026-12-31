@@ -14,6 +14,8 @@ import {
   FileText,
   Layers,
   LibraryBig,
+  GraduationCap,
+  ListVideo,
   NotebookPen,
   Search,
   Lightbulb,
@@ -23,6 +25,7 @@ import {
 } from "lucide-react";
 import { useApp } from "./main";
 import { uid } from "./state";
+import { type VideoChoice, type Course } from "./instructors";
 import { YT, saveText } from "./Study";
 import { type Topic } from "./content";
 import { type Clip, youtube } from "./youtube";
@@ -36,38 +39,45 @@ import {
   dpNotes,
   practiceUrl,
   sheetMarkdown,
-  watchUrl,
+  videoUrl,
+  videosFor,
+  coursesFor,
 } from "./sheets";
 
-function savedClip(clips: Clip[], r: Entry) {
-  return (
-    r.video &&
-    clips.find(
-      (c) =>
-        c.topic === r.topic &&
-        c.lesson === r.lesson &&
-        youtube(c.url)?.id === r.video,
-    )
-  );
+type Target = Pick<Entry, "topic" | "lesson">;
+function savedClip(clips: Clip[], r: Target, video: VideoChoice) {
+  return clips.find((c) => {
+    if (c.topic !== r.topic || c.lesson !== r.lesson) return false;
+    const link = youtube(c.url);
+    if (!link) return false;
+    if (video.playlist) return !link.id && link.list === video.playlist;
+    return (
+      link.id === video.video && (!video.start || video.start === link.start)
+    );
+  });
 }
+const shortName = (v: VideoChoice) => v.creator.split(" · ")[0];
 function SaveVideo({
   r,
+  video,
   choose,
   compact,
 }: {
-  r: Entry;
+  r: Target;
+  video: VideoChoice;
   choose?: (c: Clip) => void;
   compact?: boolean;
 }) {
-  const { s, update, open, sub } = useApp();
-  const saved = savedClip(s.clips, r);
-  if (!r.video) return null;
+  const { s, update, open, subjects } = useApp();
+  const saved = savedClip(s.clips, r, video);
   function save() {
     if (saved) {
       if (choose) choose(saved);
       else
         open(
-          sub.topics.find((t) => t.id === r.topic)!,
+          subjects
+            .find((x) => x.id === "dsa")!
+            .topics.find((t) => t.id === r.topic)!,
           4,
           r.lesson,
           saved.id,
@@ -79,8 +89,8 @@ function SaveVideo({
       lesson: r.lesson,
       subject: "dsa",
       id: uid(),
-      url: youtube(watchUrl(r.video!))!.href(),
-      title: r.title + " · " + r.creator,
+      url: videoUrl(video),
+      title: video.label + " · " + video.creator,
       watched: false,
     };
     update({ clips: [clip, ...s.clips] });
@@ -90,13 +100,56 @@ function SaveVideo({
   return (
     <button
       className={"sheet-save " + (saved ? "is-saved" : "")}
+      type="button"
       onClick={save}
       title={label}
-      aria-label={label + " · " + r.title}
+      aria-label={[label, video.creator, video.label].join(" · ")}
     >
       {saved ? <BookmarkCheck /> : <Bookmark />}
       {!compact && (saved ? "Saved" : "Save")}
     </button>
+  );
+}
+
+function VideoLink({
+  video,
+  r,
+  choose,
+}: {
+  video: VideoChoice;
+  r: Target;
+  choose?: (c: Clip) => void;
+}) {
+  return (
+    <div className="suggested">
+      <a href={videoUrl(video)} target="_blank" rel="noreferrer">
+        <YT />
+        <span>
+          {video.creator}
+          <small>{video.label}</small>
+        </span>
+      </a>
+      <SaveVideo r={r} video={video} choose={choose} compact={!choose} />
+    </div>
+  );
+}
+
+function CourseShelf({ courses }: { courses: Course[] }) {
+  return (
+    <div className="teacher-shelf">
+      <h3>
+        <ListVideo /> Full courses
+      </h3>
+      <div>
+        {courses.map((c) => (
+          <VideoLink
+            key={videoUrl(c)}
+            video={c}
+            r={{ topic: c.topic, lesson: -1 }}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -124,18 +177,46 @@ export function Recommendation({
 }) {
   const r = recommended(t.id, i);
   if (!r?.video) return null;
+  const [main, ...others] = videosFor(r);
   return (
-    <div className="suggested">
-      <a href={watchUrl(r.video)} target="_blank" rel="noreferrer">
-        <YT />
-        <span>
-          {r.creator}
-          {r.episode ? " · DP " + r.episode : ""}
-          <small>{r.title}</small>
-        </span>
-      </a>
-      <SaveVideo r={r} choose={choose} />
+    <div className="teacher-list">
+      <VideoLink video={main} r={r} choose={choose} />
+      {others.length > 0 && (
+        <MoreVideos key={keyOf(r)} r={r} choices={others} choose={choose} />
+      )}
     </div>
+  );
+}
+
+function MoreVideos({
+  r,
+  choices,
+  choose,
+}: {
+  r: Target;
+  choices: VideoChoice[];
+  choose?: (c: Clip) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <>
+      <button
+        className="other-teachers"
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        <GraduationCap />
+        {expanded
+          ? "Hide extra videos"
+          : "More explanations (" + choices.length + ")"}{" "}
+        <ChevronDown />
+      </button>
+      {expanded &&
+        choices.map((v) => (
+          <VideoLink key={videoUrl(v)} video={v} r={r} choose={choose} />
+        ))}
+    </>
   );
 }
 function Paper({ dp }: { dp: boolean }) {
@@ -221,14 +302,17 @@ function Paper({ dp }: { dp: boolean }) {
 const pad = (n: number) => String(n).padStart(2, "0");
 function LessonRow({
   r,
+  choices,
   expanded,
   toggle,
 }: {
   r: Entry;
+  choices: VideoChoice[];
   expanded: boolean;
   toggle: () => void;
 }) {
   const { s, update, open, sub, show } = useApp();
+  const [main, ...others] = choices;
   const key = keyOf(r);
   const done = !!s.studied[key];
   const t = sub.topics.find((t) => t.id === r.topic)!;
@@ -254,22 +338,20 @@ function LessonRow({
         >
           {r.title}
         </button>
-        {r.video && (
-          <a
-            className="sheet-video"
-            href={watchUrl(r.video)}
-            target="_blank"
-            rel="noreferrer"
-            title={
-              "Watch " + r.creator + (r.episode ? " · DP " + r.episode : "")
-            }
-            aria-label={"Watch " + r.title + " on YouTube"}
-          >
-            <YT />
-            <span>{r.creator}</span>
-          </a>
-        )}
-        <SaveVideo r={r} compact />
+        <a
+          className="sheet-video"
+          href={videoUrl(main)}
+          target="_blank"
+          rel="noreferrer"
+          title={"Watch " + main.creator + " · " + main.label}
+          aria-label={
+            "Watch " + main.label + " with " + main.creator + " on YouTube"
+          }
+        >
+          <YT />
+          <span>{shortName(main)}</span>
+        </a>
+        <SaveVideo r={r} video={main} compact />
         <button
           className="sheet-chevron"
           aria-label={"Notes · " + r.title}
@@ -358,6 +440,19 @@ function LessonRow({
               {done ? "Studied" : "Mark studied"}
             </button>
           </div>
+          {others.length > 0 && (
+            <div className="extra-lessons">
+              <h4>
+                <GraduationCap />
+                More explanations
+              </h4>
+              <div>
+                {others.map((v) => (
+                  <VideoLink r={r} video={v} key={videoUrl(v)} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </article>
@@ -374,6 +469,8 @@ export function Sheets() {
   );
   const [query, Q] = useState("");
   const [filter, F] = useState("");
+  const [teacher, setTeacher] = useState("");
+  const [coursesOpen, showCourses] = useState(false);
   const [expanded, E] = useState(sheetEntry);
   const content = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -389,33 +486,59 @@ export function Sheets() {
   const done = (r: Entry) => !!s.studied[keyOf(r)];
   const progress = all.filter(done).length;
   const search = query.trim().toLowerCase();
-  const filtering = !!search || !!filter;
+  const courses = coursesFor(sheet);
+  const teachers = [
+    ...new Set(
+      [...all.flatMap(videosFor), ...courses]
+        .map((v) => v.creator)
+        .filter(
+          (name) => !name.startsWith("Tutorial") && name !== "USACO Guide pick",
+        ),
+    ),
+  ].sort();
+  const matchingCourses =
+    (search || teacher || filter === "saved") &&
+    filter !== "pending" &&
+    filter !== "done"
+      ? courses.filter(
+          (c) =>
+            (!teacher || teacher === c.creator) &&
+            (c.creator + " " + c.label).toLowerCase().includes(search) &&
+            (filter !== "saved" ||
+              savedClip(s.clips, { topic: c.topic, lesson: -1 }, c)),
+        )
+      : [];
+  const shownCourses = coursesOpen ? courses : matchingCourses;
+  const filtering = !!search || !!filter || !!teacher;
   const visible = sections.flatMap((g, i) => {
     if (!filtering && i !== current) return [];
-    const rows = g.rows.filter((r) => {
-      if (
-        (filter === "pending" && done(r)) ||
-        (filter === "done" && !done(r)) ||
-        (filter === "saved" && !savedClip(s.clips, r)) ||
-        (filter === "video" && !r.video)
-      )
-        return false;
-      return (
-        !search ||
-        [
-          g.name,
-          r.title,
-          r.creator,
-          r.state,
-          r.rule,
-          r.example,
-          r.tip,
-          r.episode ? "DP " + r.episode : "",
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(search)
+    const rows = g.rows.flatMap((r) => {
+      if ((filter === "pending" && done(r)) || (filter === "done" && !done(r)))
+        return [];
+      const options = videosFor(r);
+      const matches = options.filter(
+        (v) =>
+          (!teacher || v.creator === teacher) &&
+          (filter !== "saved" || savedClip(s.clips, r, v)),
       );
+      if (!matches.length) return [];
+      const common = [
+        g.name,
+        r.title,
+        r.state,
+        r.rule,
+        r.example,
+        r.tip,
+        r.episode ? "DP " + r.episode : "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      const match = matches.find((v) =>
+        (v.creator + " " + v.label).toLowerCase().includes(search),
+      );
+      if (!match && !common.includes(search)) return [];
+      const main = match || matches[0];
+      return [{ r, choices: [main, ...options.filter((v) => v !== main)] }];
     });
     return rows.length ? [{ g, i, rows }] : [];
   });
@@ -423,6 +546,8 @@ export function Sheets() {
     const k = keyOf(g.rows[0]);
     Q("");
     F("");
+    setTeacher("");
+    showCourses(false);
     E(k);
     setSheetEntry(k);
     content.current?.scrollTo(0, 0);
@@ -516,22 +641,55 @@ export function Sheets() {
                 }
                 aria-label="Search this sheet"
                 value={query}
-                onChange={(e) => Q(e.target.value)}
+                onChange={(e) => {
+                  Q(e.target.value);
+                  showCourses(false);
+                }}
               />
             </label>
             <select
               aria-label="Filter sheet"
               value={filter}
-              onChange={(e) => F(e.target.value)}
+              onChange={(e) => {
+                F(e.target.value);
+                showCourses(false);
+              }}
             >
               <option value="">All lessons</option>
               <option value="pending">To study</option>
               <option value="done">Studied</option>
               <option value="saved">Saved videos</option>
-              <option value="video">With video</option>
+            </select>
+            <select
+              aria-label="Filter by teacher"
+              className="teacher-choice"
+              value={teacher}
+              title={teacher || "All teachers"}
+              onChange={(e) => {
+                setTeacher(e.target.value);
+                showCourses(false);
+              }}
+            >
+              <option value="">All teachers</option>
+              {teachers.map((name) => (
+                <option value={name} key={name}>
+                  {name}
+                </option>
+              ))}
             </select>
             <button
-              className="secondary"
+              type="button"
+              className="secondary course-trigger"
+              title="Show all courses"
+              aria-label="Full courses"
+              aria-pressed={coursesOpen}
+              onClick={() => showCourses(!coursesOpen)}
+            >
+              <ListVideo />
+              <span>Courses</span>
+            </button>
+            <button
+              className="secondary sheet-download"
               aria-label="Download master sheet"
               title="Download Markdown"
               onClick={() =>
@@ -542,11 +700,17 @@ export function Sheets() {
               <span>Download</span>
             </button>
           </div>
+          {shownCourses.length > 0 && <CourseShelf courses={shownCourses} />}
           {filtering && (
             <div className="sheet-hits">
               {count
                 ? count + " matching " + (count === 1 ? "lesson" : "lessons")
-                : "No lessons match those filters."}
+                : matchingCourses.length
+                  ? matchingCourses.length +
+                    (matchingCourses.length === 1
+                      ? " matching course"
+                      : " matching courses")
+                  : "No lessons match those filters."}
               <button className="quiet" onClick={reset}>
                 Clear filters
               </button>
@@ -562,9 +726,10 @@ export function Sheets() {
                 </div>
               </div>
               <div className="sheet-rows">
-                {rows.map((r) => (
+                {rows.map(({ r, choices }) => (
                   <LessonRow
                     r={r}
+                    choices={choices}
                     key={keyOf(r)}
                     expanded={expanded === keyOf(r)}
                     toggle={() => {

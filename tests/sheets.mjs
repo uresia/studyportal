@@ -101,10 +101,78 @@ try {
       "width " + width,
     );
   }
+  await button("DP Series").click();
+  const teacher = page.getByLabel("Filter by teacher");
+  await teacher.selectOption("freeCodeCamp");
+  assert.equal(await row.count(), 4);
+  const fib = row.filter({ hasText: "Fibonacci · memoization" });
+  assert.match(
+    await fib.locator("a.sheet-video").getAttribute("href"),
+    /oBt53YbR9Kk&t=210s$/,
+  );
+  const memo = fib.locator(".sheet-row-title .sheet-save");
+  const tabulation = fib
+    .locator(".extra-lessons .suggested")
+    .filter({ hasText: "Fibonacci with tabulation" })
+    .locator(".sheet-save");
+  await memo.click();
+  await tabulation.click();
+  assert.equal(await fib.locator(".is-saved").count(), 2);
+  await tabulation.click();
+  const watch = page.locator("dialog .activeclip a.ytsearch");
+  assert.match(await watch.getAttribute("href"), /&t=11453s$/);
+  await button("Close").click();
+  await memo.click();
+  assert.match(await watch.getAttribute("href"), /&t=210s$/);
+  await button("Close").click();
+  await button("Full courses").click();
+  assert.equal(await page.locator(".teacher-shelf .suggested").count(), 4);
+  await teacher.selectOption("Vivek Gupta");
+  assert.equal(await page.locator(".teacher-shelf .suggested").count(), 1);
+  const vivek = page
+    .locator(".teacher-shelf .suggested")
+    .filter({ hasText: "Vivek Gupta" });
+  const playlist = await vivek.locator("a").getAttribute("href");
+  assert.match(playlist, /playlist\?list=PLqf9emQRQrnKA_EeveiXQj_uP25w8_5qL$/);
+  await vivek.locator(".sheet-save").click();
+  await vivek.locator(".sheet-save").click();
+  assert.match(
+    await page.locator("dialog .previewclip").innerText(),
+    /Load YouTube playlist/,
+  );
+  assert.equal(await watch.getAttribute("href"), playlist);
+  await button("Close").click();
+  await button("DSA Essentials").click();
+  await teacher.selectOption("CS50");
+  assert.equal(await row.count(), 14);
+  await teacher.selectOption("Shradha Khapra · Apna College");
+  assert.ok((await row.count()) > 85);
+  assert.match(
+    await row.first().locator("a.sheet-video").getAttribute("title"),
+    /Apna College/,
+  );
+  await page.setViewportSize({ width: 320, height: 710 });
+  await teacher.selectOption("CodeWithHarry");
+  await page
+    .locator(".teacher-shelf a")
+    .filter({ hasText: "CodeWithHarry" })
+    .waitFor();
+  assert.equal(
+    await page
+      .locator(".sheet-scroll")
+      .evaluate((e) => e.scrollWidth > e.clientWidth + 1),
+    false,
+  );
+  await button("Clear filters").click();
+  await query.fill("gate smashers");
+  assert.match(
+    await page.locator(".teacher-shelf a").innerText(),
+    /Gate Smashers/,
+  );
   assert.equal(requests, 0);
   assert.deepEqual(errors, []);
   console.log(
-    "Sheet filters, deep links, Markdown, video saving, notebook, progress and responsive widths passed.",
+    "Sheet filters, teachers, courses, chapter bookmarks, deep links, Markdown, video saving, notebook, progress and responsive widths passed.",
   );
 } finally {
   await browser.close();

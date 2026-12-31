@@ -66,6 +66,8 @@ Put **Sheets** directly after **Study map** in the main navigation. Organize the
 
 Use a section index, search, study and saved-video filters, visible progress, and expandable rows. Use dark ink on white with lavender section markers and warm yellow worked examples. Each lesson should open the same personal notebook from either view. Support saving recommendations to Videos, making review cards, marking study progress and downloading the complete sheet as Markdown. In **DSA Essentials**, include the other 35 chapters with worked notes and video recommendations. Keep completion and notes intact across upgrades.
 
+Let me choose a teacher or search by name. Put the selected teacher’s explanation on each matching lesson. Keep Striver’s 56 DP videos in order and offer other explanations when there is a good match, including Shradha Khapra at Apna College, Nikhil Lohia, CS50, GeeksforGeeks and freeCodeCamp. List full courses separately so I can also find playlists by Vivek Gupta, CodeWithHarry and Gate Smashers. Link to the exact chapter when possible. I should be able to bookmark memoization and tabulation from one recording separately, reopen each at the right timestamp and use the same lesson notes. Include the public resources in the Markdown download. Keep private subscription data out of the app.
+
 ### Make it easy to build my own YouTube library
 
 ![Example of a saved video and a typed lesson notebook](prepmap-notebook.png)

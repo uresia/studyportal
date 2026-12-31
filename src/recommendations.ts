@@ -68,7 +68,7 @@ export const recommendations: Record<
     "1": ["6zhGS79oQ4k", "Striver"],
     "2": ["qyfekrNni90", "Striver"],
     "3": ["wvcQg43_V8U", "Striver"],
-    "4": ["Occurrences", "Striver"],
+    "4": ["hjR1IYVx9lY", "Striver"],
     "5": ["r3pMQ8-Ad5s", "Striver"],
     "6": ["cXxmbemS6XM", "Striver"],
   },
@@ -76,7 +76,7 @@ export const recommendations: Record<
     "0": ["AHZpyENo7k4", "Striver"],
     "1": ["nP_ns3uSh80", "Striver"],
     "2": ["2D0D8HE6uak", "Striver"],
-    "3": ["Permutation", "Striver"],
+    "3": ["JDOXKqF60RQ", "Striver"],
     "4": ["bNvIQI2wAjk", "NeetCode"],
   },
   "dsa-matrix": {
@@ -98,7 +98,7 @@ export const recommendations: Record<
   },
   stack: {
     "0": ["L3ud3rXpIxA", "William Fiset"],
-    "1": ["Parentheses", "Striver"],
+    "1": ["xwjS0iZhw4I", "Striver"],
     "2": ["KxzhEQ-zpDc", "William Fiset"],
     "3": ["e7XQLtOQM3I", "Striver"],
     "4": ["NwBvene4Imo", "Striver"],
@@ -177,7 +177,7 @@ export const recommendations: Record<
   },
   "dsa-dag": {
     "0": ["uzVUw90ZFIg", "Striver"],
-    "1": ["Topological", "Striver"],
+    "1": ["5lZ0iJMrUMk", "Striver"],
     "2": ["V8qIqJxCioo", "Striver"],
     "3": ["WAOfKpxYHR8", "Striver"],
   },
@@ -202,7 +202,7 @@ export const recommendations: Record<
   "dsa-flow": {
     "0": ["LdOnanfc5TM", "William Fiset"],
     "1": ["RppuJYwlcI8", "William Fiset"],
-    "2": ["M6cm8UeeziI", "Dinic · William Fiset"],
+    "2": ["M6cm8UeeziI", "William Fiset"],
   },
   "dsa-matching": {
     "5": ["zqKlL3ZpTqs", "William Fiset"],

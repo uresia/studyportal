@@ -1,3 +1,4 @@
+import { alternatives, courses, type VideoChoice } from "./instructors.ts";
 import { dsa } from "./curriculum.ts";
 import { dpGroups, type DPNote } from "./dp.ts";
 import { recommendations } from "./recommendations.ts";
@@ -53,6 +54,30 @@ export function recommended(topic: string, lesson: number) {
     : byLesson.get(topic + ":" + lesson);
 }
 
+export function videosFor(r: Entry): VideoChoice[] {
+  const main: VideoChoice[] =
+    r.video && r.creator
+      ? [
+          {
+            creator: r.creator,
+            video: r.video,
+            label: r.title + (r.episode ? " · DP " + r.episode : ""),
+          },
+        ]
+      : [];
+  return [...main, ...(alternatives[keyOf(r)] ?? [])];
+}
+export function videoUrl(v: VideoChoice) {
+  if (v.video)
+    return watchUrl(v.video) + (v.start ? "&t=" + v.start + "s" : "");
+  return "https://www.youtube.com/playlist?list=" + v.playlist;
+}
+export function coursesFor(sheet: (typeof sheets)[number]) {
+  const topics = new Set(
+    sheet.sections.flatMap((g) => g.rows.map((r) => r.topic)),
+  );
+  return courses.filter((c) => topics.has(c.topic));
+}
 export function sheetMarkdown(sheet: (typeof sheets)[number]) {
   const lines = [
     "# " + sheet.title + " · PrepMap master sheet",
@@ -60,19 +85,31 @@ export function sheetMarkdown(sheet: (typeof sheets)[number]) {
     "Try each example on paper. Say the rule aloud, check your result and work through the linked video if you get stuck.",
     "",
   ];
+  const links = coursesFor(sheet);
+  if (links.length)
+    lines.push(
+      "## Full courses",
+      "",
+      ...links.map(
+        (c) => "- [" + c.creator + " · " + c.label + "](" + videoUrl(c) + ")",
+      ),
+      "",
+    );
   let i = 0;
   for (const group of sheet.sections) {
     lines.push("## " + group.name, "");
     if (group.guide) lines.push(group.guide, "");
     for (const r of group.rows) {
       const resources = [
-        r.video &&
-          "[" +
-            r.creator +
-            (r.episode ? " · DP " + r.episode : "") +
+        ...videosFor(r).map(
+          (v, i) =>
+            "[" +
+            v.creator +
+            (i ? " · " + v.label : r.episode ? " · DP " + r.episode : "") +
             " on YouTube](" +
-            watchUrl(r.video) +
+            videoUrl(v) +
             ")",
+        ),
         r.problem && "[Practice on LeetCode](" + practiceUrl(r.problem) + ")",
       ].filter(Boolean);
       lines.push("### " + ++i + ". " + r.title, "", r.state, "");
