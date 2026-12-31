@@ -1,3 +1,4 @@
+import { SheetLink, Recommendation } from "./MasterSheets";
 import {
   Finder,
   VideoPicker,
@@ -161,6 +162,7 @@ function Lesson() {
       <div className="reader stack" key={tab}>
         {tab === 0 && (
           <>
+            <SheetLink t={t} i={index} />
             <div className="lessonresources">
               <button
                 onClick={() => {
@@ -225,6 +227,15 @@ function Lesson() {
                 <div className="stack">
                   <p>{text}</p>
                   {example && <div className="example">{example}</div>}
+                  <Recommendation
+                    t={t}
+                    i={i}
+                    choose={(clip) => {
+                      scope(clip.lesson);
+                      show({ ...panel, clip: clip.id });
+                      pick(4);
+                    }}
+                  />
                   <div className="row lessonlinks">
                     <button
                       className="learned"

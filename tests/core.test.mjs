@@ -50,7 +50,7 @@ test("all subjects have complete worked notes and practice prompts", () => {
   const topics = curriculum.flatMap((s) => s.topics);
   assert.equal(curriculum.length, 11);
   assert.equal(topics.length, 116);
-  assert.equal(topics.flatMap((t) => t.lessons).length, 355);
+  assert.equal(topics.flatMap((t) => t.lessons).length, 417);
   assert.equal(topics.flatMap((t) => t.problems).length, 125);
   for (const t of topics) {
     assert.ok(

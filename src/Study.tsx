@@ -18,6 +18,7 @@ import {
   FileText,
 } from "lucide-react";
 import Markdown from "./Markdown";
+import { Recommendation } from "./MasterSheets";
 import { useApp } from "./main";
 import { type Topic } from "./content";
 import { type Clip, seconds, stamp, youtube } from "./youtube";
@@ -51,7 +52,7 @@ function SelectLesson({ t, i, set }: Scope) {
     </select>
   );
 }
-function saveText(name: string, content: string) {
+export function saveText(name: string, content: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([content], { type: "text/markdown;charset=utf-8" }),
@@ -432,6 +433,7 @@ export function VideoPanel({ t, i, set }: Scope) {
           Search YouTube <ExternalLink size={14} />
         </a>
       </div>
+      {form === "new" && <Recommendation t={t} i={i} choose={choose} />}
       {form ? (
         <ClipForm
           existing={form === "new" ? undefined : form}
@@ -550,7 +552,7 @@ export function VideoPanel({ t, i, set }: Scope) {
 }
 
 export function Library() {
-  const { s, subjects, open, action } = useApp();
+  const { s, subjects, open, action, viewSheet } = useApp();
   const [q, Q] = useState(""),
     [filter, setFilter] = useState(""),
     [watch, setWatch] = useState("");
@@ -587,6 +589,10 @@ export function Library() {
           Add link
         </button>
       </div>
+      <button className="sheet-intro" onClick={() => viewSheet()}>
+        <YT />
+        Browse recommended DSA videos <ArrowRight />
+      </button>
       <div className="row libfilters">
         <input
           aria-label="Search videos"

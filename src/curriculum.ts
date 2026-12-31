@@ -1,3 +1,4 @@
+import { dpGroups } from "./dp.ts";
 import {
   dsa as starterDSA,
   sql as starterSQL,
@@ -284,6 +285,17 @@ Connected components|Start a traversal from each unseen vertex, including isolat
 Amortized vs expected|Amortized analysis bounds a sequence of operations. Expected analysis averages over a stated probability model.|Dynamic array growth can be analyzed without assuming random input.`,
   },
 );
+
+// Preserve all original lesson positions, including the 20 existing DP
+// notebooks. Fill remaining slots in stable lesson order, independent of the sheet order.
+for (const row of dpGroups.flatMap((g) => g.rows)) {
+  const topic = dsa.topics.find((t) => t.id === row.topic)!;
+  topic.lessons[row.lesson] ??= [
+    row.title,
+    row.state + " " + row.rule,
+    row.example,
+  ];
+}
 
 export const sql = expand(
   starterSQL,

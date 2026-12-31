@@ -4,7 +4,7 @@ import { curriculum } from "../src/curriculum.ts";
 const lines = [
   "# PrepMap interview curriculum",
   "",
-  "Use this checklist to organize your own video links and typed notes. In PrepMap, select a subject and use List → Needs video to find topics without links. Open a topic to attach resources to individual lessons.",
+  "Use this checklist to organize your own video links and typed notes. In PrepMap, select a subject and use List → No saved video to find topics without personal links. Open Sheets for recommended DSA videos and worked notes. Open a topic to attach resources to individual lessons.",
   "",
   "| Subject | Topics | Lessons | Practice questions |",
   "| --- | ---: | ---: | ---: |",

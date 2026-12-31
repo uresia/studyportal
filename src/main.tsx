@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useState, useRef, useEffect, createContext, useContext } from "react";
 import {
+  LibraryBig,
   Map as MapIcon,
   CodeXml,
   Layers,
@@ -31,6 +32,9 @@ import "@fontsource-variable/manrope";
 import "@fontsource/caveat/600.css";
 import "./style.css";
 import "./study.css";
+import "./sheets.css";
+import { Sheets } from "./MasterSheets";
+import { entries, byLesson } from "./sheets";
 import { MapBoard, Meta, Status } from "./Map";
 import { Art } from "./Art";
 import {
@@ -68,6 +72,7 @@ const nav = [
   { name: "Review", Icon: Layers },
   { name: "My notes", Icon: NotebookPen },
   { name: "Videos", Icon: Film },
+  { name: "Sheets", Icon: LibraryBig },
 ];
 type Panel = {
   id: string;
@@ -88,6 +93,16 @@ function useWorkspace() {
     [list, setList] = useState(window.innerWidth < 720),
     [full, setFull] = useState(false),
     [menu, setMenu] = useState(false);
+  const [sheetEntry, setSheetEntry] = useState("dp:0");
+  const [sheetVisit, visit] = useState(0);
+  function viewSheet(topic = "dp", lesson = -1) {
+    const target = entries.find(
+      (r) => r.topic === topic && (lesson < 0 || r.lesson === lesson),
+    );
+    setSheetEntry(target ? target.topic + ":" + target.lesson : "dp:0");
+    visit((n) => n + 1);
+    go(5);
+  }
   const [panel, show] = useState<Panel>({ id: "" });
   const [warning, warn] = useState(""),
     [now, tick] = useState(Date.now());
@@ -128,6 +143,7 @@ function useWorkspace() {
     show({ id: "" });
   }
   function go(i: number) {
+    if (i === 5) update({ subject: "dsa" });
     close();
     setMenu(false);
     setPage(i);
@@ -194,7 +210,15 @@ function useWorkspace() {
   }, [s]);
   useEffect(() => {
     const route = () => {
-      const [, subject, id] = location.hash.split("/");
+      const [, subject, id, sheet, index] = location.hash.split("/");
+      if (
+        subject === "dsa" &&
+        sheet === "sheet" &&
+        byLesson.has(id + ":" + (index || 0))
+      ) {
+        viewSheet(id, Number(index || 0));
+        return;
+      }
       const target = subjects
         .find((t) => t.id === subject)
         ?.topics.find((t) => t.id === id);
@@ -206,7 +230,14 @@ function useWorkspace() {
     route();
   }, []);
   useEffect(() => {
-    if (panel.id === "lesson")
+    if (page === 5) {
+      const [topic, lesson] = sheetEntry.split(":");
+      window.history.replaceState(
+        null,
+        "",
+        "#/dsa/" + topic + "/sheet" + (lesson === "0" ? "" : "/" + lesson),
+      );
+    } else if (panel.id === "lesson")
       window.history.replaceState(
         null,
         "",
@@ -218,7 +249,7 @@ function useWorkspace() {
         "",
         location.pathname + location.search,
       );
-  }, [panel.id, panel.t, s.subject]);
+  }, [panel.id, panel.t, s.subject, page, sheetEntry]);
   return {
     s,
     set,
@@ -232,6 +263,10 @@ function useWorkspace() {
     m,
     page,
     go,
+    viewSheet,
+    sheetEntry,
+    setSheetEntry,
+    sheetVisit,
     panel,
     show,
     action,
@@ -347,17 +382,20 @@ function App() {
                 PrepMap
               </button>
               <nav>
-                {nav.map(({ name, Icon }, i) => (
-                  <button
-                    key={name}
-                    className={page === i ? "active" : ""}
-                    onClick={() => go(i)}
-                  >
-                    <Icon />
-                    {name}
-                    {i === 2 && due.length > 0 && <small>{due.length}</small>}
-                  </button>
-                ))}
+                {[0, 5, 1, 2, 3, 4].map((i) => {
+                  const { name, Icon } = nav[i];
+                  return (
+                    <button
+                      key={name}
+                      className={page === i ? "active" : ""}
+                      onClick={() => go(i)}
+                    >
+                      <Icon />
+                      {name}
+                      {i === 2 && due.length > 0 && <small>{due.length}</small>}
+                    </button>
+                  );
+                })}
               </nav>
               <div className="right">
                 <button
@@ -380,93 +418,98 @@ function App() {
                 </button>
               </div>
             </header>
-            <section className="bar">
-              <div>
-                <button
-                  className="subject"
-                  onClick={() => setMenu(!menu)}
-                  aria-expanded={menu}
-                >
-                  {sub.title}
-                  <ChevronDown />
-                </button>
-                <div className="progress">
-                  <div>
-                    <i
-                      style={{
-                        width: (100 * done) / (sub.topics.length || 1) + "%",
-                      }}
-                    />
-                  </div>
-                  <span>
-                    {done} of {sub.topics.length} topics completed
-                  </span>
-                </div>
-              </div>
-              {menu && (
-                <>
-                  <div className="dismiss" onClick={() => setMenu(false)} />
-                  <div className="dropdown floatbox">
-                    <small>Study subjects</small>
-                    {subjects.map((v) => (
-                      <button key={v.id} onClick={() => subject(v.id)}>
-                        <SubjectIcon id={v.id} />
-                        <span>{v.title}</span>
-                        <small>
-                          {
-                            v.topics.filter((t) => s.progress[t.id] === "done")
-                              .length
-                          }
-                          /{v.topics.length}
-                        </small>
-                        {v.id === sub.id && <Check />}
-                      </button>
-                    ))}
-                    <hr />
-                    <button onClick={() => action("newSubject")}>
-                      <Plus />
-                      New subject
-                    </button>
-                  </div>
-                </>
-              )}
-              <div className="actions">
-                {page === 0 && lastTopic && (
+            {page !== 5 && (
+              <section className="bar">
+                <div>
                   <button
-                    className="quiet resume"
-                    title={"Resume " + lastTopic.title}
-                    onClick={() => open(lastTopic)}
+                    className="subject"
+                    onClick={() => setMenu(!menu)}
+                    aria-expanded={menu}
                   >
-                    <CirclePlay />
-                    <span>Resume</span>
+                    {sub.title}
+                    <ChevronDown />
                   </button>
-                )}
-                {page === 0 && (
-                  <div className="switch">
-                    <button
-                      className={!list ? "active" : ""}
-                      onClick={() => setList(false)}
-                    >
-                      <GitFork style={{ transform: "rotate(180deg)" }} />
-                      Map
-                    </button>
-                    <button
-                      className={list ? "active" : ""}
-                      onClick={() => setList(true)}
-                    >
-                      <List />
-                      List
-                    </button>
+                  <div className="progress">
+                    <div>
+                      <i
+                        style={{
+                          width: (100 * done) / (sub.topics.length || 1) + "%",
+                        }}
+                      />
+                    </div>
+                    <span>
+                      {done} of {sub.topics.length} topics completed
+                    </span>
                   </div>
+                </div>
+                {menu && (
+                  <>
+                    <div className="dismiss" onClick={() => setMenu(false)} />
+                    <div className="dropdown floatbox">
+                      <small>Study subjects</small>
+                      {subjects.map((v) => (
+                        <button key={v.id} onClick={() => subject(v.id)}>
+                          <SubjectIcon id={v.id} />
+                          <span>{v.title}</span>
+                          <small>
+                            {
+                              v.topics.filter(
+                                (t) => s.progress[t.id] === "done",
+                              ).length
+                            }
+                            /{v.topics.length}
+                          </small>
+                          {v.id === sub.id && <Check />}
+                        </button>
+                      ))}
+                      <hr />
+                      <button onClick={() => action("newSubject")}>
+                        <Plus />
+                        New subject
+                      </button>
+                    </div>
+                  </>
                 )}
-                <button className="primary" onClick={() => editNote()}>
-                  <Plus size={20} /> Add note
-                </button>
-              </div>
-            </section>
+                <div className="actions">
+                  {page === 0 && lastTopic && (
+                    <button
+                      className="quiet resume"
+                      title={"Resume " + lastTopic.title}
+                      onClick={() => open(lastTopic)}
+                    >
+                      <CirclePlay />
+                      <span>Resume</span>
+                    </button>
+                  )}
+                  {page === 0 && (
+                    <div className="switch">
+                      <button
+                        className={!list ? "active" : ""}
+                        onClick={() => setList(false)}
+                      >
+                        <GitFork style={{ transform: "rotate(180deg)" }} />
+                        Map
+                      </button>
+                      <button
+                        className={list ? "active" : ""}
+                        onClick={() => setList(true)}
+                      >
+                        <List />
+                        List
+                      </button>
+                    </div>
+                  )}
+                  <button className="primary" onClick={() => editNote()}>
+                    <Plus size={20} /> Add note
+                  </button>
+                </div>
+              </section>
+            )}
           </>
         )}
-        {page === 0 && !list ? (
+        {page === 5 ? (
+          <Sheets key={app.sheetVisit} />
+        ) : page === 0 && !list ? (
           <MapBoard
             key={sub.id}
             sub={sub}
@@ -510,7 +553,7 @@ function App() {
                   onChange={(e) => changeFilter(e.target.value)}
                 >
                   <option value="">All topics</option>
-                  <option value="empty">Needs video</option>
+                  <option value="empty">No saved video</option>
                   <option value="watch">Unwatched</option>
                   <option value="notes">Has notes</option>
                   <option value="started">Learning</option>

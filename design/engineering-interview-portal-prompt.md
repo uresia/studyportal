@@ -60,17 +60,23 @@ Below 720 px, start in List view with large illustrated cards in one column, con
 - Test a long user-created title, empty subjects, no reviews due, an invalid input, a saved note and a fully completed map. Each state needs a clear next action.
 - Keep decoration purposeful. Skip a marketing hero, generic dashboards, reward popups, animated backgrounds and placeholder charts. The map is the first thing I came to use.
 
+### Give each DSA lesson a master sheet entry
+
+Put **Sheets** directly after **Study map** in the main navigation. Organize the DP series by 12 patterns, beginning with one-dimensional states and working through grids, subsets, knapsack, strings, stocks, increasing subsequences, partitions, rectangles, trees and bitmasks, digit and game problems, and advanced counting. Give every DP lesson a state definition, initialization, transition, numerical example, time and space cost, interview tip and direct YouTube link. Cover the 56-part Striver sequence and extend it with 26 focused lessons. Include relevant practice links. Keep the examples and notes original.
+
+Use a section index, search, study and saved-video filters, visible progress, and expandable rows. Use dark ink on white with lavender section markers and warm yellow worked examples. Each lesson should open the same personal notebook from either view. Support saving recommendations to Videos, making review cards, marking study progress and downloading the complete sheet as Markdown. In **DSA Essentials**, include the other 35 chapters with worked notes and video recommendations. Keep completion and notes intact across upgrades.
+
 ### Make it easy to build my own YouTube library
 
 ![Example of a saved video and a typed lesson notebook](prepmap-notebook.png)
 
-I will choose videos from YouTube myself. Every topic and individual lesson needs a place for my links. Start with an empty video library. Do not include video uploads, demonstration links or invented progress. The screenshot shows a sample session only.
+Curate DSA video recommendations for me and let me add personal resources. Every topic and individual lesson needs a place for my links. Keep my personal video library empty until I save something. Do not include video uploads, demonstration links or invented progress. The screenshot shows a sample session only.
 
 - Make **Add YouTube link** visible on each topic. Also offer **Add video** inside each lesson and a shortcut to search YouTube for that lesson.
 - Accept standard, short, mobile, playlist and timestamped YouTube URLs. Derive a safe player address from validated video and playlist IDs. Preserve time offsets. Reject unsupported hosts and duplicate links within a lesson.
 - Let me set a title, save multiple resources, edit them and delete them without losing notes. Track watched status separately from topic completion. Each saved playlist is a single resource.
 - Load the privacy-enhanced player on request only. Provide **Open on YouTube** in case the owner restricts embedding.
-- Add a searchable video library with subject and watched filters. List view should offer **Needs video**, **Unwatched**, **Has notes**, **Learning** and **Complete** filters. Include a **Resume** shortcut to the last topic in the active subject.
+- Add a searchable video library with subject and watched filters. List view should offer **No saved video**, **Unwatched**, **Has notes**, **Learning** and **Complete** filters. Include a **Resume** shortcut to the last topic in the active subject.
 
 ### Make each lesson a notebook
 

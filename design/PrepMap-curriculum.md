@@ -1,10 +1,10 @@
 # PrepMap interview curriculum
 
-Use this checklist to organize your own video links and typed notes. In PrepMap, select a subject and use List → Needs video to find topics without links. Open a topic to attach resources to individual lessons.
+Use this checklist to organize your own video links and typed notes. In PrepMap, select a subject and use List → No saved video to find topics without personal links. Open Sheets for recommended DSA videos and worked notes. Open a topic to attach resources to individual lessons.
 
 | Subject | Topics | Lessons | Practice questions |
 | --- | ---: | ---: | ---: |
-| Data Structures & Algorithms | 40 | 193 | 48 |
+| Data Structures & Algorithms | 40 | 255 | 48 |
 | SQL & Databases | 13 | 36 | 14 |
 | Database Management Systems | 7 | 14 | 7 |
 | Operating Systems | 7 | 14 | 7 |
@@ -193,6 +193,12 @@ A loop halves n each step until it is at most 1. How many steps for 64?
 
 - [ ] Overlapping work
 - [ ] Bottom-up tables
+- [ ] Frog jump · minimum energy
+- [ ] Frog jump with up to K steps
+- [ ] House robber II · a circle
+- [ ] Ninja training · daily choices
+- [ ] Minimum cost climbing stairs
+- [ ] Maximum product subarray
 
 **Try aloud**
 How many ordered ways can you climb four stairs with moves of one or two?
@@ -225,6 +231,20 @@ Which of these three sorts would you choose for nearly sorted records?
 - [ ] Coin change
 - [ ] Grid paths & obstacles
 - [ ] Stock trading states
+- [ ] Unique paths
+- [ ] Minimum path sum
+- [ ] Triangle minimum path
+- [ ] Minimum falling path sum
+- [ ] Cherry pickup II · two agents
+- [ ] Longest increasing path in a matrix
+- [ ] One transaction
+- [ ] At most two transactions
+- [ ] At most K transactions
+- [ ] One-day cooldown
+- [ ] Transaction fee
+- [ ] Maximal rectangle of ones
+- [ ] Count square submatrices of ones
+- [ ] Maximal square
 
 **Try aloud**
 Why is it safe to keep one row of path counts?
@@ -256,6 +276,14 @@ What makes a merge stable?
 - [ ] Unbounded knapsack
 - [ ] Subset sum & partition
 - [ ] Target sum & counting
+- [ ] Equal subset partition
+- [ ] Minimum subset sum difference
+- [ ] Count subsets with sum K
+- [ ] Count partitions with a given difference
+- [ ] Coin change II · combinations
+- [ ] Rod cutting
+- [ ] Combination sum IV · ordered counts
+- [ ] Ones and zeroes · two capacities
 
 **Try aloud**
 Can [2, 3, 7] be split equally?
@@ -286,6 +314,22 @@ Why avoid counting sort for three IDs spread across a billion values?
 - [ ] Edit distance
 - [ ] Longest palindromic subsequence
 - [ ] Word break
+- [ ] Reconstruct an LCS
+- [ ] Longest common substring
+- [ ] Minimum insertions for a palindrome
+- [ ] Convert strings with insertions and deletions
+- [ ] Shortest common supersequence
+- [ ] Distinct subsequences
+- [ ] Wildcard matching · ? and *
+- [ ] Regular expression matching · dot and star
+- [ ] Interleaving strings
+- [ ] Decode ways
+- [ ] Reconstruct an LIS
+- [ ] LIS with binary search
+- [ ] Largest divisible subset
+- [ ] Longest string chain
+- [ ] Longest bitonic subsequence
+- [ ] Count the longest increasing subsequences
 
 **Try aloud**
 How does a substring differ from a subsequence?
@@ -318,6 +362,24 @@ Why test both types of palindrome centers?
 - [ ] Digit DP
 - [ ] Tree DP & rerooting
 - [ ] Game DP
+- [ ] Matrix chain multiplication · tabulation
+- [ ] Minimum cost to cut a stick
+- [ ] Burst balloons
+- [ ] Boolean parenthesization
+- [ ] Palindrome partitioning · minimum cuts
+- [ ] Partition array for maximum sum
+- [ ] Unique binary search trees · Catalan DP
+- [ ] Binary tree maximum path sum
+- [ ] Shortest paths in a DAG
+- [ ] Bitmask DP · pairing for maximum score
+- [ ] Stone game III · take one to three
+- [ ] New 21 Game · probability DP
+- [ ] Minimum cost for travel passes
+- [ ] Delete and earn · aggregate by value
+- [ ] Perfect squares · minimum count
+- [ ] Maximum value of K coins from piles
+- [ ] Counting music playlists
+- [ ] Profitable schemes · capped states
 
 **Try aloud**
 Why store an endpoint for a route through a subset?

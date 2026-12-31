@@ -1,9 +1,20 @@
 
 # PrepMap
 
-An engineering interview portal with interactive study maps, a personal YouTube library, typed lesson notebooks and review cards. The [curriculum](design/PrepMap-curriculum.md) covers 11 subjects, 116 topics, 355 short lessons and 125 practice questions. DSA has 40 chapters with 193 lessons. Start with **Two Pointers → Visualize** to try the algorithm player or **SQL & Databases → Joins → Visualize** for the SQLite playground.
+An engineering interview portal with interactive study maps, a personal YouTube library, typed lesson notebooks and review cards. The [curriculum](design/PrepMap-curriculum.md) covers 11 subjects, 116 topics, 417 lessons and 125 practice questions. DSA has 40 chapters with 255 lessons. Start with **Two Pointers → Visualize** to try the algorithm player or **SQL & Databases → Joins → Visualize** for the SQLite playground.
 
 ![PrepMap desktop](design/prepmap-desktop.png)
+
+## Master sheets
+
+Choose **Sheets → DP Series** or use the route `#/dsa/dp/sheet` on the running site. The 82 lessons span 12 patterns. Each has a worked example, base cases, transition, complexity, interview advice and a video. For 63 lessons you can open a related LeetCode problem. **DSA Essentials** covers the other 173 lessons. Every DSA lesson has a video recommendation. A few related concepts share a lecture, and some advanced lessons link to an application or prerequisite.
+
+- Select a lesson title to expand its notes. Search across the active sheet or filter by study status and saved videos.
+- The YouTube icon opens the external video. The bookmark saves it in **Videos** and opens the saved player on the next click. Playback begins on request. Access depends on the uploader, region and network.
+- Use **Write notes** to open the same notebook as the study map. Check a lesson off in either view. **Download** exports the entire current sheet as Markdown. Personal notebook text is excluded.
+- The [DP series](src/dp.ts) and [other DSA recommendations](src/recommendations.ts) store YouTube IDs. Keep topic IDs and lesson numbers stable when editing links or reordering the sheet. The sheet combines the five DP map chapters, including the original 20 notebook slots.
+
+The notes and examples are original. The video selection draws on [Striver’s A2Z index](https://takeuforward.org/prep-hub/strivers-a2z-dsa-sheet), [the DP series](https://www.youtube.com/playlist?list=PLgUwDviBIf0qUlt5H_kiKYaNSqJ81PMMY), [NeetCode](https://github.com/neetcode-gh/leetcode/blob/main/.problemSiteData.json), [William Fiset](https://github.com/williamfiset/algorithms), [USACO Guide](https://usaco.guide/gold/digit-dp), [Coding Interview University](https://github.com/jwasham/coding-interview-university), [The Coding Train](https://thecodingtrain.com/challenges/145-ray-casting-2d) and additional topic tutorials. Course and video rights remain with their creators.
 
 ## Run locally
 
@@ -18,7 +29,7 @@ Open the local address printed by Vite. For a production build, run `npm run bui
 
 ## Build your study library
 
-1. Choose a subject from the heading. Use **List → Needs video** to find topics without resources, or search for a lesson such as Dijkstra.
+1. Choose a subject from the heading. Use **List → No saved video** to find topics without personal links, or search for a lesson such as Dijkstra.
 2. Choose **Add YouTube link** for the topic or **Add video** within a lesson. Paste your own link and choose a title. Videos, Shorts and playlists are supported. A playlist counts as one saved resource.
 3. Open **Videos** to see saved and unwatched resources. YouTube loads when you request playback. If a video cannot be embedded, open it directly on YouTube.
 4. Type Markdown in **Notes** or the notebook under a video. Expand the drawer for side-by-side study. Type a timestamp such as `2:14` to jump to that point in the selected video. All videos saved to a lesson share its notebook.
@@ -42,7 +53,7 @@ For a new DSA demonstration, add the default inputs and Python snippet in `src/t
 
 ## Checks
 
-Run `npm test` for algorithm examples, curriculum structure and data validation. Run `npm run build` to check TypeScript and produce static assets. With a local server running, use `npm run check:browser` for the Playwright study session. Run `npm run check:study` for the video and notes flow, including timestamps, subject filters, mobile layouts and backup round-trips. The video test intercepts requests to YouTube and verifies the player addresses without streaming external media. Both suites default to `http://localhost:5173` and `/usr/bin/chromium`. Set `TEST_URL` and `CHROME_PATH` to override them. Screenshots are written to `test-results`.
+Run `npm test` for algorithm examples, curriculum structure and data validation. Run `npm run build` to check TypeScript and produce static assets. With a local server running, use `npm run check:browser` for the Playwright study session. Run `npm run check:study` for the video and notes flow, including timestamps, subject filters, mobile layouts and backup round-trips. The video test intercepts requests to YouTube and verifies the player addresses without streaming external media. Run `npm run check:sheets` to test progress, video saving, notes, links, downloads and small screens. All three suites default to `http://localhost:5173` and `/usr/bin/chromium`. Set `TEST_URL` and `CHROME_PATH` to override them. Screenshots are written to `test-results`.
 
 The [design prompt](design/engineering-interview-portal-prompt.md) includes the reference images and longer-term goals. Remaining refinements include multi-step hints, difficulty filters, custom review intervals and automatic routing around cards in complex user-drawn maps. The current diagrams use a lightweight SVG layer and manual positioning. User-created topics support a written study note and links. Rich algorithm demonstrations are authored in code.
 

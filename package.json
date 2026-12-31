@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:browser": "node tests/app.mjs",
-    "check:study": "node tests/study.mjs"
+    "check:study": "node tests/study.mjs",
+    "check:sheets": "node tests/sheets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",
