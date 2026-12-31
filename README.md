@@ -35,3 +35,8 @@ Type-check:
 ```bash
 npm run lint
 ```
+
+## Deploy globally (Vercel & Render)
+
+- **Vercel**: [vercel.json](vercel.json) configures Vite builds (`dist`), immutable `/assets/` caching, `application/wasm` MIME headers for SQLite, security headers, and SPA rewrites across Vercel's global edge network.
+- **Render**: [render.yaml](render.yaml) defines a Render Static Site Blueprint (`npm install && npm run build`, publish `dist`) with global CDN caching, `application/wasm` headers, pull request previews, and SPA rewrites.
