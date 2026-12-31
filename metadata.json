@@ -1,0 +1,6 @@
+{
+  "name": "PrepMap",
+  "description": "Interactive engineering interview study portal with visual study maps, DP and DSA master sheets, live algorithm trace visualizer, in-browser SQL sandbox, spaced-repetition flashcards, and timestamped video notebooks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
