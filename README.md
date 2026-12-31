@@ -1,11 +1,37 @@
-<div align="center">
+# PrepMap — Engineering Interview Study Portal
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A local-first engineering interview study portal built with React, TypeScript, Vite, and Tailwind CSS.
 
-  <h1>Built with AI Studio</h2>
+## What's included
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Editorial Study Hub** — Live progress across all 11 subjects, quick resume, and instant access to every study workspace.
+- **Interactive Study Map** — Pan/zoom prerequisite canvas across 11 CS and interview subjects (DSA, SQL, DBMS, Operating Systems, Computer Networks, OOP, System Design, Languages, Web Engineering, Engineering Practices, Behavioral Interviews), with draggable topic cards, curved prerequisite links, custom nodes, sticky notes, undo/redo, and a filterable list view.
+- **Master Sheets** — Dynamic Programming (12 patterns) and DSA Essentials (173 lessons) with worked examples, transitions, complexity notes, interview tips, LeetCode links, multi-instructor video switcher, course directory, progress tracking, and Markdown export.
+- **Practice Lab**
+  - **Algorithm Visualizer** — Editable live inputs with step-by-step Python execution traces for Arrays & Hashing, Two Pointers, Stacks & Queues, Binary Search, and Sliding Window.
+  - **SQL Sandbox** — Local WebAssembly SQLite (`sql.js`) runner with sample schema, presets, and multi-statement support.
+  - **Topic Problems** — Self-assessed interview prompts with progressive hints, solution reveals, attempt notes, stars, and one-click flashcard creation.
+- **Spaced Review** — Flashcard review queue with keyboard shortcuts (`Space` to reveal, `1–4` to schedule intervals), subject filtering, and custom card creation.
+- **Study Library** — Saved YouTube videos with privacy-enhanced playback (`youtube-nocookie.com`) alongside shared Markdown notebooks supporting clickable timestamps (e.g., `2:14`).
+- **Global Quick Search (`⌘K` / `Ctrl+K`)** — Search across subjects, topics, master sheet lessons, instructors, and saved videos.
+- **Light & Dark Mode + Backup** — Full dual-theme support and JSON backup export/restore stored locally in `localStorage`.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Run locally
 
-</div>
+```bash
+npm install
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+npm run preview
+```
+
+Type-check:
+
+```bash
+npm run lint
+```
