@@ -1,0 +1,48 @@
+
+# PrepMap
+
+An engineering interview portal with interactive study maps, a personal YouTube library, typed lesson notebooks and review cards. The [curriculum](design/PrepMap-curriculum.md) covers 11 subjects, 116 topics, 355 short lessons and 125 practice questions. DSA has 40 chapters with 193 lessons. Start with **Two Pointers → Visualize** to try the algorithm player or **SQL & Databases → Joins → Visualize** for the SQLite playground.
+
+![PrepMap desktop](design/prepmap-desktop.png)
+
+## Run locally
+
+Use Node.js 24 and npm. From the project folder, run the following commands.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local address printed by Vite. For a production build, run `npm run build` followed by `npm run preview`. Serve the generated `dist` directory over HTTP on localhost or HTTPS on another host. The Vite build uses relative asset URLs so the site can run under a project path such as `/studyportal/`. Serve the complete `dist` directory with its assets together. Static hosting must serve the WebAssembly file with its proper MIME type.
+
+## Build your study library
+
+1. Choose a subject from the heading. Use **List → Needs video** to find topics without resources, or search for a lesson such as Dijkstra.
+2. Choose **Add YouTube link** for the topic or **Add video** within a lesson. Paste your own link and choose a title. Videos, Shorts and playlists are supported. A playlist counts as one saved resource.
+3. Open **Videos** to see saved and unwatched resources. YouTube loads when you request playback. If a video cannot be embedded, open it directly on YouTube.
+4. Type Markdown in **Notes** or the notebook under a video. Expand the drawer for side-by-side study. Type a timestamp such as `2:14` to jump to that point in the selected video. All videos saved to a lesson share its notebook.
+5. Insert a template, download the note as Markdown or make a review card. Mark watched, studied and topic completion independently.
+
+![Example video and notebook session using test data](design/prepmap-notebook.png)
+
+## Study and personalize
+
+- Select a card for lessons. Open Visualize on Arrays & Hashing, Two Pointers, Stacks & Queues, Binary Search and Sliding Window. Enter new inputs, then step through the trace or press Play. Python is shown for reading and copying.
+- Select an arrow for its explanation. Drag the dotted background to pan, move a card to reposition it, or use the hand tool to pan from a card. Use the zoom buttons or pinch to change scale.
+- Choose the subject title to change subjects or make a blank study map. Use the map toolbar to add a topic, place a note and connect two topics. Select a custom topic to edit its content. Use the settings menu to restore the original topic positions.
+- Practice answers are self-assessed. SQL runs locally against a fresh sample database on each run. You can run multiple statements together. Make a review card from a problem or a note, reveal the answer and choose the next interval.
+- Progress, notes, video links and custom subjects are stored in local storage, scoped to the browser and site address. Select **Settings → Export backup** before changing devices, switching domains or clearing site data. You can restore that file in the same menu. Restoring replaces the current workspace.
+
+## Authoring
+
+`src/content.ts` defines the original DSA and SQL maps. `src/curriculum.ts` supplies the additional lessons and subject maps. Append new lessons to the end of each array to keep existing notebook indexes stable. Run `node tests/checklist.mjs` to regenerate the checklist. Use a permanent unique ID for each topic. Each lesson row has a heading, explanation and example separated by vertical bars. Each problem row has a title, question, hint and solution. The order of problems within a topic determines the saved attempt key, so append new problems at the end. Grid positions use column and row units. Each edge has a source ID, destination ID and explanatory text.
+
+For a new DSA demonstration, add the default inputs and Python snippet in `src/trace.ts`. Implement the corresponding case in `trace`. Emit one step per decision with highlighted positions, an explanation, the test, the action and the one-based Python line number. Add boundary cases in `tests/core.test.mjs`. The player in `src/Lab.tsx` consumes these steps. Add a matching SVG to `src/Art.tsx`.
+
+## Checks
+
+Run `npm test` for algorithm examples, curriculum structure and data validation. Run `npm run build` to check TypeScript and produce static assets. With a local server running, use `npm run check:browser` for the Playwright study session. Run `npm run check:study` for the video and notes flow, including timestamps, subject filters, mobile layouts and backup round-trips. The video test intercepts requests to YouTube and verifies the player addresses without streaming external media. Both suites default to `http://localhost:5173` and `/usr/bin/chromium`. Set `TEST_URL` and `CHROME_PATH` to override them. Screenshots are written to `test-results`.
+
+The [design prompt](design/engineering-interview-portal-prompt.md) includes the reference images and longer-term goals. Remaining refinements include multi-step hints, difficulty filters, custom review intervals and automatic routing around cards in complex user-drawn maps. The current diagrams use a lightweight SVG layer and manual positioning. User-created topics support a written study note and links. Rich algorithm demonstrations are authored in code.
+
